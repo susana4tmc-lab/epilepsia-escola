@@ -48,7 +48,8 @@ main{max-width:760px;margin:0 auto;padding:12px 16px 60px}
 .ig>div{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:10px 8px;border-radius:14px;background:color-mix(in srgb,var(--c) 9%,var(--card));font-size:.95rem;line-height:1.3}
 .ig>div>span{font-size:1.8rem}
 .vs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.vs>div{border-radius:16px;padding:12px;background:color-mix(in srgb,var(--c) 9%,var(--card))}.vs b{display:block;margin-bottom:4px}
-.vid{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vid{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}.cred{display:block;margin-top:8px;font-size:.8rem;line-height:1.4}
+.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .stage .vid{width:100%;max-width:560px;flex:none}.stage .src{margin:0!important}
 .yt{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;margin:8px 0 4px;border-radius:14px;background:#c4302b;color:#fff;font-weight:700;text-decoration:none}
 .src{font-size:.85rem;color:var(--mut);margin:16px 2px}
@@ -262,7 +263,7 @@ out.innerHTML=`<button class="crise" onclick="stOpen('crise')"><span>⚡</span><
 <button class="row" onclick="show('ap_112')"><span>📞</span><b>Quando ligar 112<small>Sinais para pedir ajuda</small></b><i>›</i></button>
 <button class="row" onclick="show('ap_saber')"><span>🎬</span><b>Vídeo do INEM<small>Lição 8: crise convulsiva</small></b><i>›</i></button>
 <button class="row" style="--c:#6b4fa0" onclick="show('cartaz')"><span>🖨️</span><b>Cartaz para a sala<small>A4 para imprimir</small></b><i>›</i></button></div>
-<p class="foot"><b>${esc(PSI)}</b><br>Saúde Escolar · UCC Loures. Material de apoio; não substitui o PSI nem a formação.</p>`}
+<p class="foot"><b>${esc(PSI)}</b><br>Saúde Escolar · UCC Loures. Material de apoio; não substitui o PSI nem a formação.<br><span class="cred">App desenvolvida pela Enf.ª Susana Ferreira (Enfermeira Especialista em Enfermagem Comunitária – Saúde Familiar) · UCC Loures – Saúde Escolar. Ilustrações adaptadas das infografias da Saúde Escolar, algumas geradas com IA (Gemini); esquema da posição lateral de segurança do material de formação da caneta EpiPen®. Vídeos (ligações para o YouTube): INEM e esectv.</span></p>`}
 
 /* ================= CARTAZ ================= */
 function poster(){let el=$("#poster");if(!el){el=document.createElement("div");el.id="poster";document.body.appendChild(el)}
