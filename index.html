@@ -91,6 +91,7 @@ body.pres .ov .ph{max-height:46dvh}
 body.pres main{max-width:1100px}body.pres .stage{max-width:1000px}body.pres .ov h2{font-size:2.2rem}body.pres .ov .stage p,body.pres .ov .stage ul{font-size:1.45rem}body.pres .ov .em{width:150px;height:150px;font-size:5rem}
 body.pres .apg .card,body.pres .apg .hero{font-size:1.15rem}
 .pcb{display:none}body.pres .pcb{display:inline-block}
+.bi{width:2.2em;height:2.2em;border-radius:50%;object-fit:cover;background:#fff;vertical-align:middle;margin-right:.5em;box-shadow:0 0 0 2px #fff8}
 .ii{overflow:hidden;background:#fff!important;padding:0!important;box-shadow:inset 0 0 0 2px #d3cce0}.ii img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .hbt{margin-left:auto;display:flex;gap:8px;flex:none}.hbt .inst{margin-left:0}
 body.pm .top{padding:8px 16px;border-radius:0}body.pm .top p{display:none}body.pm .top .logo{width:40px;height:40px}
@@ -154,7 +155,7 @@ crise:{n:"Crise convulsiva",c:"#b3261e",tmr:1,src:F.apr+" (diap. 11); "+F.lpce,s
 {e:"🚫",t:"O que NÃO fazer",x:"<ul><li><b>Não</b> segure nem restrinja os movimentos.</li><li><b>Não</b> ponha nada na boca, não tente abri-la nem puxar a língua.</li><li><b>Não</b> dê água nem alimentos.</li></ul>"},
 {e:"💊",t:"O aluno tem medicação de emergência no PSI?",x:"<p>Dê a medicação <b>no tempo que o PSI indica</b> (indicação médica). Abra o passo a passo do medicamento do aluno.</p>",b:[["💧 Midazolam bucal (Buccolam®)","stOpen('bucc',1)","y"],["💉 Diazepam retal","stOpen('diaz',1)","y"],["Não tem / ainda não é o tempo: continuar →","stNext()","g"]]},
 {e:"📞",t:"Mais de 5 minutos? Ligue 112",x:"<p>Se a crise durar <b>mais de 5 minutos</b>, ligue 112.</p><div class='alert'><b>Ligue também 112 se:</b><ul><li>tiver dúvidas sobre o que fazer;</li><li>for a primeira crise (sem epilepsia conhecida);</li><li>a crise for mais longa do que o habitual, ou houver crises repetidas sem recuperar entre elas;</li><li>houver ferimentos sérios;</li><li>tiver dificuldade em voltar a respirar normalmente no fim da crise.</li></ul></div>",b:[["📞 Ligar 112","location.href='tel:112'","r"]]},
-{e:"🛌",m:"b5",t:"Quando os abalos pararem",x:"<ul><li>Coloque o aluno em <b>posição lateral de segurança</b>.</li><li>Fique junto dele até recuperar os sentidos e respirar normalmente.</li><li>É normal ficar confuso, com sono ou dor de cabeça durante alguns minutos.</li></ul>",b:[["🛌 Como fazer a posição lateral de segurança","stOpen('pls')","g"]]},
+{e:"🛌",m:"pls4",cr:"Esquema do material de formação da caneta EpiPen®.",t:"Quando os abalos pararem",x:"<ul><li>Coloque o aluno em <b>posição lateral de segurança</b>.</li><li>Fique junto dele até recuperar os sentidos e respirar normalmente.</li><li>É normal ficar confuso, com sono ou dor de cabeça durante alguns minutos.</li></ul>",b:[["🛌 Como fazer a posição lateral de segurança","stOpen('pls')","g"]]},
 {e:"📝",t:"Registe e informe",x:"<ul><li>Hora de início e duração da crise.</li><li>O que observou (como começou, que partes do corpo mexeram).</li><li>Medicação dada e a que horas.</li></ul><p>Informe o encarregado de educação e o professor responsável, com a descrição do que viu.</p>",b:[["⌂ Terminar e voltar ao início","stClose();home()","g"]]}
 ]},
 pls:{n:"Posição lateral de segurança",c:"#2e6b4f",src:"INEM, Manual de Suporte Básico de Vida (posição lateral de segurança)",cr:"Esquema do material de formação da caneta EpiPen®.",s:[
@@ -188,10 +189,12 @@ function stOpen(k,keep,i){SK=k;SI=i||0;let o=document.getElementById("ov");if(!o
 function stClose(){const o=document.getElementById("ov");if(o)o.remove()}
 function stNext(){if(SI<ST[SK].s.length-1){SI++;stShow()}}
 function stPrev(){if(SI>0){SI--;stShow()}}
+const BI={"💧":"i_bucc","💉":"i_diaz","🛌":"i_pls"};
+function bIco(l){const k=BI[[...l][0]];return k?`<img class="bi" src="${IMG[k]}" alt="">`+esc(l.replace(/^\S+\s/,"")):esc(l)}
 function stShow(){const K=ST[SK],s=K.s[SI],o=document.getElementById("ov"),last=SI===K.s.length-1;o.style.setProperty("--oc",K.c);
 const tm=K.tmr||T0?`<div class="tmr" id="tmr"><span class="m"></span><span class="t">${tmrTxt()}</span><button id="tmrb" onclick="tmrBtn()">${T0?"↺ Recomeçar":"▶ Iniciar"}</button></div>`:"";
 o.innerHTML=`<div class="bar"><b>${esc(K.n)} · ${SI+1}/${K.s.length}</b><span><button class="pcb" onclick="fs()">⛶ Ecrã inteiro</button> <button onclick="stClose()">✕ Fechar</button></span></div>${tm}
-<div class="stage">${s.m?(Array.isArray(s.m)?`<div class="phs">${s.m.map(k=>`<img src="${IMG[k]}" alt="">`).join("")}</div>`:`<img class="ph${s.sm?" sm":""}" src="${IMG[s.m]}" alt="">`):`<div class="em" aria-hidden="true">${s.e}</div>`}${s.cap?`<p class="cap">${esc(s.cap)}</p>`:""}<h2>${esc(s.t)}</h2>${s.x}${s.b?'<div class="ch">'+s.b.map(([l,a,c])=>`<button class="${c}" onclick="${a}">${esc(l)}</button>`).join("")+"</div>":""}<p class="sm">Fonte: ${esc(K.src)}.${s.m?(K.cr?" "+K.cr:String(s.m).startsWith("sv")?" Esquema da Saúde Escolar.":" Ilustração adaptada de infografia."):""}</p></div>
+<div class="stage">${s.m?(Array.isArray(s.m)?`<div class="phs">${s.m.map(k=>`<img src="${IMG[k]}" alt="">`).join("")}</div>`:`<img class="ph${s.sm?" sm":""}" src="${IMG[s.m]}" alt="">`):`<div class="em" aria-hidden="true">${s.e}</div>`}${s.cap?`<p class="cap">${esc(s.cap)}</p>`:""}<h2>${esc(s.t)}</h2>${s.x}${s.b?'<div class="ch">'+s.b.map(([l,a,c])=>`<button class="${c}" onclick="${a}">${bIco(l)}</button>`).join("")+"</div>":""}<p class="sm">Fonte: ${esc(K.src)}.${s.m?((s.cr||K.cr)?" "+(s.cr||K.cr):String(s.m).startsWith("sv")?" Esquema da Saúde Escolar.":" Ilustração adaptada de infografia."):""}</p></div>
 <div class="foot2"><button class="pv" onclick="stPrev()" ${SI?"":"disabled"}>← Anterior</button>${last?'<button class="nx" onclick="stClose()">✓ Concluir</button>':'<button class="nx" onclick="stNext()">Seguinte →</button>'}</div>`;
 if(T0||K.tmr)tmrTick()}
 addEventListener("keydown",e=>{if(document.getElementById("ov")){if(e.key==="Escape")stClose();if(e.key==="ArrowRight")stNext();if(e.key==="ArrowLeft")stPrev();return}
@@ -297,7 +300,7 @@ setTimeout(()=>print(),50)}
 
 function poster2(k){let el=$("#poster");if(!el){el=document.createElement("div");el.id="poster";document.body.appendChild(el)}
 const P=PZ[k],im=m=>Array.isArray(m)?`<div class="pqi two">${m.map(x=>`<img src="${IMG[x]}" alt="">`).join("")}</div>`:m?`<div class="pqi"><img src="${IMG[m]}" alt=""></div>`:"";
-el.innerHTML=`<div class="pq" style="--pc:${P.c}"><div class="pzh" style="background:${P.c}"><span>${P.e}</span><div><h1>${P.t}</h1><p>${P.sub}</p></div></div>
+el.innerHTML=`<div class="pq" style="--pc:${P.c}"><div class="pzh" style="background:${P.c}"><span>${P.i?`<img src="${IMG[P.i]}" alt="" style="width:16mm;height:16mm;border-radius:50%;background:#fff;object-fit:cover;display:block">`:P.e}</span><div><h1>${P.t}</h1><p>${P.sub}</p></div></div>
 ${P.psi?`<div class="pqpsi">⚠️ Só se estiver no <b>PSI do aluno</b> (indicação médica) e no tempo que o PSI indica.</div><div class="pzfl"><div>Nome:</div><div>Turma:</div><div>Dose prescrita:</div><div>Guardado em:</div><div class="w">Contacto do encarregado de educação:</div></div>`:""}
 ${P.top||""}
 <div class="pqg c${P.cols}">${P.s.map(([m,t,x],i)=>`<div class="pqs">${m?im(m):`<div class="pqi em">${x[0]}</div>`}<b><i>${P.num===false?"":i+1}</i>${t}</b><p>${m?x:x[1]}</p></div>`).join("")}</div>
@@ -305,13 +308,13 @@ ${P.end}
 <div class="pzf">Saúde Escolar · UCC Loures. Fonte: ${P.src}. ${P.cr} ${P.psi?esc(PSI):""}</div></div>`;
 setTimeout(()=>print(),50)}
 const PZ={
-pls:{c:"#2e6b4f",e:"🛌",t:"Posição lateral de segurança",sub:"Quando os abalos pararem",cols:2,src:"INEM, Manual de Suporte Básico de Vida",cr:"Esquema do material de formação da caneta EpiPen®.",s:[
+pls:{c:"#2e6b4f",e:"🛌",i:"i_pls",t:"Posição lateral de segurança",sub:"Quando os abalos pararem",cols:2,src:"INEM, Manual de Suporte Básico de Vida",cr:"Esquema do material de formação da caneta EpiPen®.",s:[
 ["pls1","Braço do seu lado em ângulo reto","Ajoelhe-se ao lado do aluno, de costas e com as pernas esticadas. O braço mais próximo de si fica em ângulo reto, cotovelo dobrado, palma para cima."],
 ["pls2","Mão do outro braço na face","Passe o outro braço por cima do peito e segure as costas da mão dele encostada à face do lado de si."],
 ["pls3","Dobre a perna e rode-o para si","Dobre a perna mais afastada, com o pé no chão. Puxe o joelho para rodar o aluno de lado, virado para si."],
 ["pls4","Ajuste e vigie","Perna de cima dobrada (anca e joelho em ângulo reto). Mão por baixo da face. Cabeça ligeiramente para trás. Vigie a respiração."]],
 end:`<div class="pz112"><b>📞 Ligue 112</b> se o aluno tiver dificuldade em respirar, se a crise durar mais de 5 minutos ou se tiver dúvidas. Fique sempre junto do aluno até recuperar.</div>`},
-bucc:{c:"#8a6d00",e:"💧",t:"Midazolam bucal (Buccolam®)",sub:"Como dar, passo a passo",psi:1,cols:3,src:"Folheto informativo e RCM do Buccolam® (EMA/INFARMED)",cr:"Ilustrações adaptadas de infografia.",
+bucc:{c:"#8a6d00",e:"💧",i:"i_bucc",t:"Midazolam bucal (Buccolam®)",sub:"Como dar, passo a passo",psi:1,cols:3,src:"Folheto informativo e RCM do Buccolam® (EMA/INFARMED)",cr:"Ilustrações adaptadas de infografia.",
 top:`<div class="pqsw"><b>Cor da etiqueta = dose:</b><span><i style="background:#f4d03f"></i>Amarelo 2,5 mg</span><span><i style="background:#3d7dd8"></i>Azul 5 mg</span><span><i style="background:#8e5bc4"></i>Roxo 7,5 mg</span><span><i style="background:#f08a24"></i>Laranja 10 mg</span></div>`,s:[
 ["b2T","Tire a seringa do tubo","Retire a seringa do tubo. <b>Confirme a dose</b>: a prescrita no PSI."],
 ["b3","Tire a tampa vermelha","Remova a cápsula vermelha da ponta e deite-a fora em segurança."],
@@ -320,7 +323,7 @@ top:`<div class="pqsw"><b>Cor da etiqueta = dose:</b><span><i style="background:
 [null,"Só uma dose",['<svg viewBox="0 0 100 100" style="width:30mm;height:30mm" aria-hidden="true"><text x="50" y="62" text-anchor="middle" font-size="62" font-weight="800" fill="#8a6d00" font-family="Atkinson Hyperlegible,Arial,sans-serif">1</text><text x="50" y="88" text-anchor="middle" font-size="20" font-weight="700" fill="#8a6d00" font-family="Atkinson Hyperlegible,Arial,sans-serif">DOSE</text></svg>',"Não dê outra dose, mesmo que o aluno vomite."]],
 ["b6","Guarde a seringa","Para mostrar à ambulância ou ao médico. Registe a hora. Depois, posição lateral de segurança."]],
 end:`<div class="pz112"><b>📞 Ligue 112 se:</b><ul><li>a convulsão não parar 10 minutos depois de dar o medicamento;</li><li>não conseguiu dar a dose toda ou derramou parte;</li><li>a respiração ficar lenta, superficial ou parar;</li><li>o aluno ficar muito sonolento, confuso, com tonturas ou não responder.</li></ul><div style="font-size:9pt;margin-top:1.5mm">Informação geral do folheto informativo do Buccolam® (secção 3) e do RCM (secção 4.2). Se o PSI do aluno indicar outra atuação, prevalece o PSI.</div></div>`},
-diaz:{c:"#8a6d00",e:"💉",t:"Diazepam retal",sub:"Como dar, passo a passo",psi:1,cols:3,src:"Folheto informativo do diazepam solução retal (INFARMED); RCM do Diazepam Desitin®; apresentação da Equipa de Saúde Escolar (diap. 15)",cr:"Ilustrações adaptadas de infografia.",s:[
+diaz:{c:"#8a6d00",e:"💉",i:"i_diaz",t:"Diazepam retal",sub:"Como dar, passo a passo",psi:1,cols:3,src:"Folheto informativo do diazepam solução retal (INFARMED); RCM do Diazepam Desitin®; apresentação da Equipa de Saúde Escolar (diap. 15)",cr:"Ilustrações adaptadas de infografia.",s:[
 [["d2b","d2c"],"Retire a tampa","Torça a tampa 2 a 3 vezes, sem puxar."],
 ["d1","Deite o aluno de lado","De preferência sobre o lado esquerdo."],
 [["d3","d3b"],"Introduza a ponta no ânus","Bisnaga sempre virada para baixo. Até 3 anos: só até à 1.ª marca."],
