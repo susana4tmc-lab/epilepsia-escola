@@ -1,0 +1,17 @@
+{
+  "name": "Epilepsia na escola – Guia rápido",
+  "short_name": "Epilepsia escola",
+  "description": "Guia rápido para assistentes operacionais: crises epiléticas na escola.",
+  "lang": "pt-PT",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#5b3a9b",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
