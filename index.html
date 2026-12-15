@@ -96,7 +96,9 @@ body.pres .apg .card,body.pres .apg .hero{font-size:1.15rem}
 .hbt{margin-left:auto;display:flex;gap:8px;flex:none}.hbt .inst{margin-left:0}
 body.pm .top{padding:8px 16px;border-radius:0}body.pm .top p{display:none}body.pm .top .logo{width:40px;height:40px}
 body.pm main{max-width:1200px}body.pm .apg{zoom:1.35;position:relative}body.pm .apg .hero{padding:12px 20px}body.pm .apg .hero p{display:none}
-body.pm .apg .pmh{display:none!important}body.pm .apg .next{display:none}body.pm .nav{display:none}
+body.pm .apg .pmh{display:none!important}body.pm .apg .next{display:none}
+.pmn .pmpv{margin-right:auto;background:var(--pu)!important}body.pm .plsc{display:flow-root}body.pm .card img.plsi{float:left;width:auto;max-width:48%;max-height:36vh;margin:0 20px 8px 0}
+.card img.plsi{width:100%;max-width:460px;max-height:46vh;object-fit:contain;display:block;margin:4px auto 10px;border-radius:14px;background:#fff}.plsb{display:block;width:100%;margin:6px 0 14px;border:0;border-radius:16px;background:#2e6b4f;color:#fff;font-weight:700;font-size:1.1rem;padding:14px;cursor:pointer}
 .pmn{display:flex;align-items:center;justify-content:flex-end;gap:16px;margin-top:16px;font-size:1.1rem;color:var(--mut)}
 .pmn button{font-weight:700;font-size:1.2rem;padding:12px 22px;border-radius:14px;border:0;background:#0b6e7f;color:#fff;cursor:pointer}
 body.pm .pmar{zoom:.75}.pmar{position:fixed;top:50%;transform:translateY(-50%);width:56px;height:96px;border:0;border-radius:16px;background:#0b6e7f22;color:#0b6e7f;font-size:3rem;cursor:pointer;z-index:5}.pmar.l{left:10px}.pmar.r{right:10px}.pmar:hover{background:#0b6e7f44}
@@ -223,6 +225,9 @@ card("😶","Crise de ausência",`<p>O aluno fica “desligado” por momentos.<
 ap_112:{n:"Quando ligar 112",e:"📞",d:"Sinais para pedir ajuda",src:F.lpce,h:()=>
 card("📞","Ligue 112",`<ol><li>Sempre que tiver dúvidas sobre o que fazer.</li><li>Se for a primeira crise (sem epilepsia conhecida).</li><li>Se a crise durar mais de 5 minutos, ou mais do que o habitual (geralmente não passam de 2 a 3 minutos).</li><li>Se houver crises repetidas, sem recuperar os sentidos no intervalo.</li><li>Se houver ferimentos sérios.</li><li>Se tiver dificuldade em voltar a respirar normalmente no fim da crise.</li></ol>`,"red")+
 `<p class="src">Depois do midazolam bucal: ligar 112 se a crise não parar em 10 minutos. Informação geral do folheto informativo do Buccolam® (secção 3) e do RCM (secção 4.2); se o PSI do aluno indicar outra atuação, prevalece o PSI.</p>`},
+ap_pls:{n:"Posição lateral de segurança",e:"🛌",d:"Passo a passo, com imagens e vídeo do INEM",src:ST.pls.src,h:()=>
+card("🛌","Quando usar",`<p>Quando os abalos da crise pararem, coloque o aluno nesta posição e fique junto dele.</p><button class="plsb" onclick="stOpen('pls',0,0)">▶ Abrir o passo a passo em ecrã inteiro</button>`)+
+ST.pls.s.map(x=>card(x.e,esc(x.t),`<img class="plsi" src="${IMG[x.m]}" alt="">`+x.x+`<p class="src" style="clear:both">${esc(ST.pls.cr)}</p>`,"plsc")).join("")},
 ap_febril:{n:"Convulsão febril",e:"🌡️",d:"Dos 6 meses aos 5 anos",src:F.lpf,h:()=>
 card("🌡️","O que é",`<p>Convulsão que surge na criança saudável, entre os <b>6 meses e os 5 anos</b>, quando a temperatura sobe depressa. Raramente é perigosa e tende a desaparecer com a idade.</p>`)+
 card("👀","Sinais",ig([["🦵","Movimentos repetidos dos braços e pernas"],["🧍","Corpo rígido"],["🙄","Olhos a rolar"],["😵","Perde o conhecimento"],["🔇","Não responde a vozes nem ao toque"],["👄","Lábios roxos"]],1))+
@@ -342,7 +347,7 @@ function pmLay(){document.querySelectorAll(".pmn,.pmar").forEach(e=>e.remove());
 sl.forEach(e=>e.classList.remove("pmh"));if(!PM||!a||!sl.length)return;
 if(PBACK){PI=sl.length-1;PBACK=false}PI=Math.max(0,Math.min(PI,sl.length-1));sl.forEach((e,j)=>e.classList.toggle("pmh",j!==PI));
 const id=location.hash.slice(1),i=APR.indexOf(id),last=PI===sl.length-1,nx=i<APR.length-1?P[APR[i+1]].n:null;
-const n=document.createElement("div");n.className="pmn";n.innerHTML=`<span>${PI+1}/${sl.length}</span>${last?(nx?`<button onclick="pmGo(1)">Seguinte: ${esc(nx)} ›</button>`:""):`<button onclick="pmGo(1)">Continua ›</button>`}`;a.appendChild(n);
+const n=document.createElement("div");n.className="pmn";n.innerHTML=`${(PI>0||i>0)?`<button class="pmpv" onclick="pmGo(-1)">‹ Anterior</button>`:""}<span>${PI+1}/${sl.length}</span>${last?(nx?`<button onclick="pmGo(1)">Seguinte: ${esc(nx)} ›</button>`:""):`<button onclick="pmGo(1)">Continua ›</button>`}`;a.appendChild(n);
 ["‹","›"].forEach((t,k)=>{const b=document.createElement("button");b.className="pmar "+(k?"r":"l");b.textContent=t;b.onclick=()=>pmGo(k?1:-1);a.appendChild(b)});scrollTo(0,0)}
 function pmGo(d){const sl=pmSlides(),id=location.hash.slice(1),i=APR.indexOf(id);
 if(PM&&sl.length){if(d>0&&PI<sl.length-1){PI++;pmLay();return}if(d<0&&PI>0){PI--;pmLay();return}}
