@@ -66,6 +66,8 @@ main{max-width:760px;margin:0 auto;padding:12px 16px 60px}
 .ov{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column}
 .ov .bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;background:var(--oc,#5b3a9b);color:#fff}
 .ov .bar b{font-size:1rem}.ov .bar button{border:2px solid #fff;border-radius:10px;background:none;color:#fff;font-weight:700;padding:6px 12px;cursor:pointer;white-space:nowrap}
+.s112{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:6px 14px;background:#7f1d17;color:#fff;font-weight:700;font-size:1.1rem;text-decoration:none}.s112:focus-visible{outline:3px solid #f5c400;outline-offset:-3px}
+@media(max-height:740px){.ov .s112~.stage .ph{max-height:25dvh}}
 .tmr{display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 14px;background:#2b2640;color:#fff;font-weight:700}
 .tmr .t{font-variant-numeric:tabular-nums;font-size:1.6rem;letter-spacing:1px}
 .tmr button{border:2px solid #fff;border-radius:10px;background:none;color:#fff;font-weight:700;padding:4px 12px;cursor:pointer}
@@ -161,7 +163,7 @@ crise:{n:"Crise convulsiva",c:"#b3261e",tmr:1,src:F.lpce,s:[
 {e:"💊",t:"O aluno tem medicação de emergência no PSI?",x:"<p>Dê a medicação <b>no tempo que o PSI indica</b> (indicação médica). Abra o passo a passo do medicamento do aluno.</p>",b:[["💧 Midazolam bucal (Buccolam®)","stOpen('bucc',1)","y"],["💉 Diazepam retal","stOpen('diaz',1)","y"],["Não tem / ainda não é o tempo: continuar →","stNext()","g"]]},
 {e:"📞",t:"Mais de 5 minutos? Ligue 112",x:"<p>Se a crise durar <b>mais de 5 minutos</b>, ligue 112.</p><div class='alert'><b>Ligue também 112 se:</b><ul><li>tiver dúvidas sobre o que fazer;</li><li>for a primeira crise (sem epilepsia conhecida);</li><li>a crise for mais longa do que o habitual, ou houver crises repetidas sem recuperar entre elas;</li><li>houver ferimentos sérios;</li><li>tiver dificuldade em voltar a respirar normalmente no fim da crise.</li></ul></div>",b:[["📞 Ligar 112","location.href='tel:112'","r"]]},
 {e:"🛌",m:"pls4",cr:"Imagens geradas com IA.",t:"Quando os abalos pararem",x:"<ul><li>Coloque o aluno em <b>posição lateral de segurança</b>.</li><li>Fique junto dele até recuperar os sentidos e respirar normalmente.</li><li>É normal ficar confuso, com sono ou dor de cabeça durante alguns minutos.</li></ul>",b:[["🛌 Como fazer a posição lateral de segurança","stOpen('pls')","g"]]},
-{e:"📝",t:"Registe e informe",x:"<ul><li>Hora de início e duração da crise.</li><li>O que observou (como começou, que partes do corpo mexeram).</li><li>Medicação dada e a que horas.</li></ul><p>Informe o encarregado de educação e o professor responsável, com a descrição do que viu.</p>",b:[["⌂ Terminar e voltar ao início","stClose();home()","g"]]}
+{e:"📝",t:"Registe e informe",x:"<ul><li>Hora de início e duração da crise.</li><li>O que observou (como começou, que partes do corpo mexeram).</li><li>Medicação dada e a que horas.</li></ul><p>Informe o encarregado de educação e o professor responsável, com a descrição do que viu.</p>",b:[["⌂ Terminar e voltar ao início","stClose(home)","g"]]}
 ]},
 pls:{n:"Posição lateral de segurança",c:"#2e6b4f",src:"INEM, Manual de Suporte Básico de Vida (posição lateral de segurança)",cr:"Imagens geradas com IA.",s:[
 {e:"💪",m:"pls1",t:"1. Braço do seu lado em ângulo reto",x:"<p>Ajoelhe-se ao lado do aluno, deitado de costas, com as pernas esticadas.</p><p>Coloque o braço <b>mais próximo de si</b> em ângulo reto com o corpo, com o cotovelo dobrado e a palma da mão para cima.</p>"},
@@ -190,15 +192,22 @@ diaz:{n:"Diazepam retal",c:"#8a6d00",src:F.diaz,s:[
 ]}
 };
 let SK="crise",SI=0;
-function stOpen(k,keep,i){SK=k;SI=i||0;let o=document.getElementById("ov");if(!o){o=document.createElement("div");o.className="ov";o.id="ov";document.body.appendChild(o)}stShow()}
-function stClose(){const o=document.getElementById("ov");if(o)o.remove()}
-function stNext(){if(SI<ST[SK].s.length-1){SI++;stShow()}}
-function stPrev(){if(SI>0){SI--;stShow()}}
+/* Botão "voltar" do telemóvel: cada passo é uma entrada do histórico, por isso recua um passo em vez de sair da app */
+const ovSt=()=>history.state&&history.state.ov?history.state:null;
+let AFT=null;
+function ovPush(p){const st=ovSt();history.pushState({ov:1,k:SK,i:SI,p:p?1:0,d:(st?st.d:0)+1},"")}
+function ovDraw(){let o=document.getElementById("ov");if(!o){o=document.createElement("div");o.className="ov";o.id="ov";document.body.appendChild(o)}stShow()}
+function ovSync(){const st=ovSt();if(st&&ST[st.k]){SK=st.k;SI=st.i;ovDraw();return}const o=document.getElementById("ov");if(o)o.remove();if(AFT){const f=AFT;AFT=null;f()}}
+addEventListener("popstate",ovSync);
+function stOpen(k,keep,i){SK=k;SI=i||0;ovPush();ovDraw()}
+function stClose(f){const st=ovSt();AFT=f||null;if(st)history.go(-st.d);else ovSync()}
+function stNext(){if(SI<ST[SK].s.length-1){SI++;ovPush(1);stShow()}}
+function stPrev(){if(SI>0){const st=ovSt();if(st&&st.p)history.back();else{SI--;if(st)history.replaceState({...st,i:SI},"");stShow()}}}
 const BI={"💧":"i_bucc","💉":"i_diaz","🛌":"i_pls"};
 function bIco(l){const k=BI[[...l][0]];return k?`<img class="bi" src="${IMG[k]}" alt="">`+esc(l.replace(/^\S+\s/,"")):esc(l)}
 function stShow(){const K=ST[SK],s=K.s[SI],o=document.getElementById("ov"),last=SI===K.s.length-1;o.style.setProperty("--oc",K.c);
 const tm=K.tmr||T0?`<div class="tmr" id="tmr"><span class="m"></span><span class="t">${tmrTxt()}</span><button id="tmrb" onclick="tmrBtn()">${T0?"↺ Recomeçar":"▶ Iniciar"}</button></div>`:"";
-o.innerHTML=`<div class="bar"><b>${esc(K.n)} · ${SI+1}/${K.s.length}</b><span><button class="pcb" onclick="fs()">⛶ Ecrã inteiro</button> <button onclick="stClose()">✕ Fechar</button></span></div>${tm}
+o.innerHTML=`<div class="bar"><b>${esc(K.n)} · ${SI+1}/${K.s.length}</b><span><button class="pcb" onclick="fs()">⛶ Ecrã inteiro</button> <button onclick="stClose()">✕ Fechar</button></span></div><a class="s112" href="tel:112">📞 Ligar 112</a>${tm}
 <div class="stage">${s.m?(Array.isArray(s.m)?`<div class="phs">${s.m.map(k=>`<img src="${IMG[k]}" alt="">`).join("")}</div>`:`<img class="ph${s.sm?" sm":""}" src="${IMG[s.m]}" alt="">`):`<div class="em" aria-hidden="true">${s.e}</div>`}${s.cap?`<p class="cap">${esc(s.cap)}</p>`:""}<h2>${esc(s.t)}</h2>${s.x}${s.b?'<div class="ch">'+s.b.map(([l,a,c])=>`<button class="${c}" onclick="${a}">${bIco(l)}</button>`).join("")+"</div>":""}<p class="sm">Fonte: ${esc(K.src)}.${s.m?((s.cr||K.cr)?" "+(s.cr||K.cr):String(s.m).startsWith("sv")?" Esquema da Saúde Escolar.":" Ilustração adaptada de infografia."):""}</p></div>
 <div class="foot2"><button class="pv" onclick="stPrev()" ${SI?"":"disabled"}>← Anterior</button>${last?'<button class="nx" onclick="stClose()">✓ Concluir</button>':'<button class="nx" onclick="stNext()">Seguinte →</button>'}</div>`;
 if(T0||K.tmr)tmrTick()}
@@ -362,7 +371,7 @@ document.addEventListener("fullscreenchange",()=>{});
 const pc=()=>matchMedia("(min-width:900px) and (pointer:fine)").matches;
 function pres(){document.body.classList.toggle("pres",pc())}
 addEventListener("resize",pres);pres();
-addEventListener("hashchange",()=>{stClose();render()});render();
+addEventListener("hashchange",()=>{ovSync();render()});render();if(ovSt())ovSync();
 </script>
 <script>
 let DP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();DP=e;document.getElementById('inst').hidden=false});
