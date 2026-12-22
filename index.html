@@ -211,7 +211,13 @@ o.innerHTML=`<div class="bar"><b>${esc(K.n)} · ${SI+1}/${K.s.length}</b><span><
 <div class="stage">${s.m?(Array.isArray(s.m)?`<div class="phs">${s.m.map(k=>`<img src="${IMG[k]}" alt="">`).join("")}</div>`:`<img class="ph${s.sm?" sm":""}" src="${IMG[s.m]}" alt="">`):`<div class="em" aria-hidden="true">${s.e}</div>`}${s.cap?`<p class="cap">${esc(s.cap)}</p>`:""}<h2>${esc(s.t)}</h2>${s.x}${s.b?'<div class="ch">'+s.b.map(([l,a,c])=>`<button class="${c}" onclick="${a}">${bIco(l)}</button>`).join("")+"</div>":""}<p class="sm">Fonte: ${esc(K.src)}.${s.m?((s.cr||K.cr)?" "+(s.cr||K.cr):String(s.m).startsWith("sv")?" Esquema da Saúde Escolar.":" Ilustração adaptada de infografia."):""}</p></div>
 <div class="foot2"><button class="pv" onclick="stPrev()" ${SI?"":"disabled"}>← Anterior</button>${last?'<button class="nx" onclick="stClose()">✓ Concluir</button>':'<button class="nx" onclick="stNext()">Seguinte →</button>'}</div>`;
 if(T0||K.tmr)tmrTick()}
-addEventListener("keydown",e=>{if(document.getElementById("ov")){if(e.key==="Escape")stClose();if(e.key==="ArrowRight")stNext();if(e.key==="ArrowLeft")stPrev();return}
+/* teclas e comando de apresentação: → PageDown espaço ↓ avançam; ← PageUp ↑ recuam (se o passo não couber, primeiro desliza) */
+const KFW=["ArrowRight","PageDown"," ","ArrowDown"],KBW=["ArrowLeft","PageUp","ArrowUp"];
+function ovKey(e,nx,pv){if(e.altKey||e.ctrlKey||e.metaKey)return;const k=e.key,g=document.querySelector("#ov .stage");if(k===" "&&document.activeElement.matches("button:focus-visible,a:focus-visible"))return;
+if(KFW.includes(k)){e.preventDefault();if(k!=="ArrowRight"&&g&&g.scrollHeight-g.clientHeight-g.scrollTop>20){g.scrollBy(0,g.clientHeight*.8);return}nx()}
+else if(KBW.includes(k)){e.preventDefault();if(k!=="ArrowLeft"&&g&&g.scrollTop>20){g.scrollBy(0,-g.clientHeight*.8);return}pv()}}
+addEventListener("keydown",e=>{if(document.getElementById("ov")){if(e.key==="Escape")stClose();else ovKey(e,()=>SI<ST[SK].s.length-1?stNext():stClose(),stPrev);return}
+if(PM&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)&&(KFW.includes(e.key)||KBW.includes(e.key))){if(e.key===" "&&document.activeElement.matches("button:focus-visible,a:focus-visible"))return;e.preventDefault();pmKey(KFW.includes(e.key)?1:-1);return}
 if(/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))return;if(["ArrowRight","PageDown"," "].includes(e.key)&&APR.includes(location.hash.slice(1))){e.preventDefault();pmGo(1)}if(["ArrowLeft","PageUp"].includes(e.key)&&APR.includes(location.hash.slice(1))){e.preventDefault();pmGo(-1)}if(e.key==="Escape"&&PM&&!document.fullscreenElement)pmToggle()});
 function fs(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}
 
@@ -365,6 +371,13 @@ const n=document.createElement("div");n.className="pmn";n.innerHTML=`${(PI>0||i>
 function pmGo(d){const sl=pmSlides(),id=location.hash.slice(1),i=APR.indexOf(id);
 if(PM&&sl.length){if(d>0&&PI<sl.length-1){PI++;pmLay();return}if(d<0&&PI>0){PI--;pmLay();return}}
 if(d>0&&i<APR.length-1){PI=0;show(APR[i+1])}else if(d<0&&i>0){PI=0;PBACK=PM;show(APR[i-1])}}
+/* em apresentação: início → Aprender → temas, por ordem; no fim volta ao início */
+function pmKey(d){const id=location.hash.slice(1),i=APR.indexOf(id),a=$(".apg")||$("#out"),r=a&&a.getBoundingClientRect();
+if(d>0&&r&&r.bottom>innerHeight+20&&document.documentElement.scrollHeight-innerHeight-scrollY>4){scrollBy(0,innerHeight*.7);return}
+if(d<0&&scrollY>40){scrollBy(0,-innerHeight*.7);return}
+if(i>=0){if(d>0&&i===APR.length-1&&PI>=pmSlides().length-1){home();return}if(d<0&&i===0&&PI===0){show("aprender");return}pmGo(d)}
+else if(d>0){PI=0;show(id===""?"aprender":APR[0])}else if(id)home()}
+document.addEventListener("click",e=>{if((PM||pc())&&e.target.closest&&e.target.closest("button"))setTimeout(()=>{const a=document.activeElement;if(a&&a.tagName==="BUTTON")a.blur()},0)},true);
 const _render=render;render=function(){_render();if(PM)pmLay()};
 document.addEventListener("fullscreenchange",()=>{});
 /* PC: modo de apresentação (ecrã largo e rato) */
